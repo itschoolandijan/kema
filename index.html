@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YACHT WORLD — Yaxtalar va Dengiz Transporti Ensiklopediyasi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            maritime: {
+              sand: '#f8fafc',
+              abyss: '#040914',
+              panel: '#0b1528',
+              borderDark: '#1c2d4a',
+              brass: '#d97706',
+              seafoam: '#0d9488'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Smooth theme & mood transitions for maritime photography */
+    body, header, footer, article, section, button, input, select {
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, filter 0.45s ease, transform 0.3s ease;
+    }
+
+    /* Day (Kun) vs Night (Tun) image atmosphere filter */
+    .maritime-photo-day {
+      filter: brightness(1.02) contrast(1.04) saturate(1.08);
+    }
+    .maritime-photo-night {
+      filter: brightness(0.76) contrast(1.14) saturate(0.92) hue-rotate(-8deg);
+    }
+
+    /* Custom subtle scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-maritime-abyss dark:text-slate-100 antialiased selection:bg-sky-600 selection:text-white">
+
+  <!-- ==================== TOP LIVE OCEAN TELEMETRY RIBBON ==================== -->
+  <div class="bg-slate-900 dark:bg-[#020611] text-slate-200 border-b border-slate-800 text-[11px] sm:text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="telem-status" class="text-emerald-300 font-semibold">AIS / MARITIME TELEMETRY ACTIVE</span>
+        <span class="text-slate-500 hidden sm:inline">|</span>
+        <span id="telem-sea-state" class="text-slate-300 hidden sm:inline">Beaufort Scale: 3–4 (Gentle Breeze • 0.6–1.2m)</span>
+      </div>
+      <div class="flex items-center gap-4 font-mono text-sky-300">
+        <span id="telem-speed-ref">1 Knot = 1.852 km/h (1.151 mph)</span>
+        <span id="telem-corridor" class="hidden md:inline text-amber-300">Med • Carib • Suez • Malacca</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY MARITIME NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-maritime-abyss/85 border-b border-slate-200/80 dark:border-maritime-borderDark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+
+      <!-- Brand Logo: YACHT WORLD -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-700 via-blue-800 to-teal-700 dark:from-amber-500 dark:via-sky-600 dark:to-teal-500 flex items-center justify-center shadow-lg shadow-sky-900/20 dark:shadow-amber-500/15 group-hover:scale-105 transition-transform">
+          <!-- Custom Nautical Compass & Hull SVG Emblem -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg sm:text-2xl tracking-tight text-slate-900 dark:text-white">
+            YACHT <span class="text-sky-700 dark:text-amber-400">WORLD</span>
+          </span>
+          <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">
+            Yaxtalar, Kemalar va Dengiz Transporti Ensiklopediyasi
+          </p>
+        </div>
+      </a>
+
+      <!-- Right Controls: Favorites, 3-Language Switcher (O'ZB / RUS / ENG), Kun / Tun -->
+      <div class="flex items-center gap-2 sm:gap-3">
+
+        <!-- Saved Fleet / Favorites Button -->
+        <button onclick="toggleFavoritesFilter()" id="fav-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-maritime-panel border border-slate-200 dark:border-maritime-borderDark hover:border-amber-500 transition-all shadow-sm">
+          <svg id="fav-icon" class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span id="nav-fav-label" class="hidden md:inline">Saqlangan</span>
+          <span id="fav-count" class="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">0</span>
+        </button>
+
+        <!-- 3-Language Switcher -->
+        <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-maritime-panel border border-slate-200/80 dark:border-maritime-borderDark" role="group" aria-label="Language Selector">
+          <button onclick="setLanguage('uz')" id="lang-uz" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">O'ZB</button>
+          <button onclick="setLanguage('ru')" id="lang-ru" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">RUS</button>
+          <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">ENG</button>
+        </div>
+
+        <!-- Kun / Tun (Day / Night) Toggle -->
+        <button onclick="toggleTheme()" id="theme-toggle" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white dark:bg-amber-400/15 dark:text-amber-300 dark:border dark:border-amber-400/35 hover:opacity-90 transition-all shadow-sm" aria-label="Toggle Day/Night Mode">
+          <!-- Sun (shown in Night mode) -->
+          <svg id="sun-icon" class="w-4 h-4 hidden text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <!-- Moon (shown in Day mode) -->
+          <svg id="moon-icon" class="w-4 h-4 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span id="theme-label">Tun</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SHOWCASE WITH ONLINE YACHT PHOTOGRAPHY ==================== -->
+  <section class="relative overflow-hidden border-b border-slate-200 dark:border-maritime-borderDark">
+    <!-- Background Real Online Photography -->
+    <div class="absolute inset-0">
+      <img
+        id="hero-bg-img"
+        src="https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=1800&q=80"
+        data-fallback="https://images.pexels.com/photos/163236/luxury-yacht-boat-speed-water-163236.jpeg?auto=compress&cs=tinysrgb&w=1600"
+        alt="Luxury Yacht on Ocean"
+        class="w-full h-full object-cover maritime-photo-day"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/45 dark:from-maritime-abyss/95 dark:via-maritime-abyss/80 dark:to-maritime-abyss/55"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 text-white">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/35 backdrop-blur-md mb-5">
+          <span id="hero-badge">GLOBAL MARITIME SHOWCASE & FLEET DATABASE</span>
+        </div>
+
+        <h1 id="hero-title" class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12] mb-5">
+          Hashamatli Yaxtalar va Jahon Dengiz Transporti
+        </h1>
+
+        <p id="hero-subtitle" class="text-base sm:text-lg text-slate-200 leading-relaxed mb-8 max-w-2xl">
+          Superyaxtalar, yelkanli katamaranlar, kruiz laynerlari va ulkan konteyner kemalarining texnik xususiyatlari, muhandislik yechimlari hamda jahon dengiz yo‘llari bilan tanishing.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-10">
+          <a href="#fleet-catalog" id="hero-cta-fleet" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/25 transition-all">
+            Flotiliyani Ko‘rish
+          </a>
+          <a href="#maritime-guide" id="hero-cta-guide" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-md transition-all">
+            Dengiz Qo‘llanmasi
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Maritime Metrics -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-4 rounded-2xl bg-slate-950/65 dark:bg-maritime-panel/80 backdrop-blur-md border border-white/15">
+          <span id="hstat-1-lbl" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Katalogdagi Kemalar</span>
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-amber-400 mt-1">8</p>
+          <span id="hstat-1-sub" class="text-xs text-slate-400">4 asosiy dengiz sinfi</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-950/65 dark:bg-maritime-panel/80 backdrop-blur-md border border-white/15">
+          <span id="hstat-2-lbl" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Eng Uzun Kema</span>
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-sky-400 mt-1">400 m</p>
+          <span id="hstat-2-sub" class="text-xs text-slate-400">Ultra Large Container Ship</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-950/65 dark:bg-maritime-panel/80 backdrop-blur-md border border-white/15">
+          <span id="hstat-3-lbl" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Yuqori Tezlik</span>
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-teal-400 mt-1">34 kn</p>
+          <span id="hstat-3-sub" class="text-xs text-slate-400">High-Speed Catamaran / Yacht</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-950/65 dark:bg-maritime-panel/80 backdrop-blur-md border border-white/15">
+          <span id="hstat-4-lbl" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Tillar & Rejim</span>
+          <p class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">3 / 2</p>
+          <span id="hstat-4-sub" class="text-xs text-slate-400">O'ZB • RUS • ENG | Kun/Tun</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT: CATALOG, SPECS COMPARISON & MARITIME GUIDE ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20">
+
+    <!-- SECTION 1: VESSEL CATALOG (YACHTS & MARINE TRANSPORT) -->
+    <section id="fleet-catalog">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span id="cat-kicker" class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-amber-400">FLEET SHOWCASE</span>
+          <h2 id="cat-title" class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-1">
+            Yaxtalar va Dengiz Kemalarining Katalogi
+          </h2>
+        </div>
+        <p id="cat-subtitle" class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+          Istalgan kemani tanlang va uning uzunligi, tezligi, dvigatel tizimi hamda suzish yo‘nalishlari bilan batafsil tanishing.
+        </p>
+      </div>
+
+      <!-- Filter Pills + Search + Sort Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+        <!-- Category Filter Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Search & Sort -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input type="text" id="vessel-search" oninput="onSearchChange(this.value)" placeholder="Yaxta, kema yoki yo‘nalishni izlang..." class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-white dark:bg-maritime-panel border border-slate-200 dark:border-maritime-borderDark focus:outline-none focus:ring-2 focus:ring-sky-600 dark:focus:ring-amber-400" />
+          </div>
+
+          <select id="vessel-sort" onchange="onSortChange(this.value)" class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-maritime-panel border border-slate-200 dark:border-maritime-borderDark focus:outline-none focus:ring-2 focus:ring-sky-600 dark:focus:ring-amber-400 cursor-pointer">
+            <option value="featured" id="opt-featured">Saralash: Tanlangan</option>
+            <option value="length-desc" id="opt-length">Uzunlik bo‘yicha (eng uzun)</option>
+            <option value="speed-desc" id="opt-speed">Tezlik bo‘yicha (eng tezkor)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vessels Grid -->
+      <div id="vessels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty Results State -->
+      <div id="vessels-empty" class="hidden text-center py-14 px-4 rounded-3xl bg-white dark:bg-maritime-panel border border-slate-200 dark:border-maritime-borderDark mt-6">
+        <p id="empty-msg" class="text-base font-semibold text-slate-700 dark:text-slate-300 mb-3">Filtr bo‘yicha kemalar topilmadi.</p>
+        <button onclick="resetAllFilters()" id="empty-reset-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-sky-700 dark:bg-amber-500 text-white dark:text-slate-950">
+          Filtrlarni tiklash
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE VESSEL SPECIFICATION & COMPARISON EXPLORER -->
+    <section id="comparison-explorer" class="pt-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span id="comp-kicker" class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-amber-400">TECHNICAL BENCHMARK</span>
+          <h2 id="comp-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+            Kemalar Uzunligi va Tezligi Taqqoslovi
+          </h2>
+        </div>
+
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-maritime-panel border border-slate-300/60 dark:border-maritime-borderDark self-start">
+          <button onclick="setCompareMetric('length')" id="comp-btn-length" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-sky-700 dark:text-amber-400 shadow-sm">
+            Uzunlik (m)
+          </button>
+          <button onclick="setCompareMetric('speed')" id="comp-btn-speed" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400">
+            Tezlik (uzel / kn)
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Comparison Bars -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-maritime-panel border border-slate-200/90 dark:border-maritime-borderDark shadow-sm mb-6">
+        <div id="comparison-bars" class="space-y-3.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Structured Specification Table -->
+      <div class="overflow-x-auto rounded-3xl bg-white dark:bg-maritime-panel border border-slate-200/90 dark:border-maritime-borderDark shadow-sm">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-maritime-borderDark bg-slate-100/80 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300">
+              <th id="th-vessel" class="py-3.5 px-4 font-display font-bold">Kema / Yaxta</th>
+              <th id="th-class" class="py-3.5 px-4 font-display font-bold">Sinfi</th>
+              <th id="th-length" class="py-3.5 px-4 font-display font-bold">Uzunligi</th>
+              <th id="th-speed" class="py-3.5 px-4 font-display font-bold">Maks. Tezlik</th>
+              <th id="th-propulsion" class="py-3.5 px-4 font-display font-bold">Dvigatel / Quvvat</th>
+              <th id="th-region" class="py-3.5 px-4 font-display font-bold">Asosiy Hudud</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MARINE TRANSPORT & NAUTICAL ENCYCLOPEDIA GUIDE -->
+    <section id="maritime-guide" class="pt-6">
+      <div class="mb-6">
+        <span id="guide-kicker" class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-amber-400">NAUTICAL & MARITIME GUIDE</span>
+        <h2 id="guide-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+          Dengiz Transporti va Navigatsiya Asoslari
+        </h2>
+      </div>
+
+      <!-- Guide Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="setGuideTab('hulls')" id="gtab-hulls" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all"></button>
+        <button onclick="setGuideTab('navigation')" id="gtab-navigation" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all"></button>
+        <button onclick="setGuideTab('routes')" id="gtab-routes" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all"></button>
+      </div>
+
+      <!-- Guide Content Cards -->
+      <div id="guide-content-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== DETAILED VESSEL SPECIFICATION MODAL ==================== -->
+  <div id="vessel-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-4xl my-auto rounded-3xl bg-white dark:bg-maritime-panel border border-slate-200 dark:border-maritime-borderDark shadow-2xl overflow-hidden">
+
+      <!-- Modal Top Controls -->
+      <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white backdrop-blur-md border border-white/15 transition-all" title="Kun / Tun">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+        </button>
+
+        <button id="modal-save-btn" onclick="toggleModalSave()" class="p-2.5 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white backdrop-blur-md border border-white/15 transition-all" title="Save">
+          <svg id="modal-save-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+        </button>
+
+        <button onclick="closeVesselModal()" class="p-2.5 rounded-full bg-slate-950/65 hover:bg-rose-600 text-white backdrop-blur-md border border-white/15 transition-all" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Large Vessel Photo Banner -->
+      <div class="relative h-64 sm:h-80 w-full bg-slate-900 overflow-hidden">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-white">
+          <span id="modal-category-badge" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/25 text-amber-300 border border-amber-400/35 mb-1.5"></span>
+          <h2 id="modal-title" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight"></h2>
+          <p id="modal-region" class="text-sm text-slate-200 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Modal Body Specs -->
+      <div class="p-5 sm:p-8 max-h-[60vh] overflow-y-auto space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+            <span id="m-lbl-length" class="text-xs text-slate-500 dark:text-slate-400 block">Uzunlik</span>
+            <span id="modal-length" class="font-display font-extrabold text-lg text-sky-700 dark:text-amber-400"></span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+            <span id="m-lbl-speed" class="text-xs text-slate-500 dark:text-slate-400 block">Maks. Tezlik</span>
+            <span id="modal-speed" class="font-display font-extrabold text-lg text-teal-700 dark:text-teal-400"></span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+            <span id="m-lbl-propulsion" class="text-xs text-slate-500 dark:text-slate-400 block">Dvigatel</span>
+            <span id="modal-propulsion" class="font-display font-bold text-sm text-slate-800 dark:text-slate-100 block mt-0.5"></span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+            <span id="m-lbl-capacity" class="text-xs text-slate-500 dark:text-slate-400 block">Sig‘im / Masofa</span>
+            <span id="modal-capacity" class="font-display font-bold text-sm text-slate-800 dark:text-slate-100 block mt-0.5"></span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <h3 id="m-sec-overview" class="font-display font-bold text-lg text-slate-900 dark:text-white mb-1.5"></h3>
+            <p id="modal-desc" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-800/40">
+              <h4 id="m-sec-engineering" class="font-display font-bold text-xs uppercase tracking-wider text-sky-800 dark:text-sky-300 mb-1.5"></h4>
+              <p id="modal-engineering" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
+              <h4 id="m-sec-operations" class="font-display font-bold text-xs uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1.5"></h4>
+              <p id="modal-operations" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-20 border-t border-slate-200 dark:border-maritime-borderDark bg-white dark:bg-[#030711]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-700 to-teal-700 dark:from-amber-500 dark:to-sky-600 flex items-center justify-center text-white font-bold text-sm">Y</div>
+        <span class="font-display font-extrabold text-base text-slate-900 dark:text-white">YACHT WORLD</span>
+      </div>
+      <p id="footer-copy" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center">
+        © 2026 YACHT WORLD. Yaxtalar va dengiz transporti ensiklopediyasi (O'ZB • RUS • ENG).
+      </p>
+      <span id="footer-theme-info" class="text-xs font-mono text-slate-500 dark:text-slate-400">KUN / TUN REJIMI FAOL</span>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // 1. MULTI-LANGUAGE UI DICTIONARY (O'ZB / RUS / ENG)
+    const UI = {
+      uz: {
+        headerSub: "Yaxtalar, Kemalar va Dengiz Transporti Ensiklopediyasi",
+        navFav: "Saqlangan",
+        themeDay: "Kun",
+        themeNight: "Tun",
+        telemStatus: "DENGIZ TELEMETRIYASI FAOL",
+        telemSea: "Bofort shkalasi: 3–4 ball (Mayin shabada • 0.6–1.2m)",
+        telemSpeed: "1 uzel = 1.852 km/soat (1 dengiz mili/soat)",
+        heroBadge: "JAHON DENGIZ FLOTI VA TRANSPORT ENSIKLOPEDIYASI",
+        heroTitle: "Hashamatli Yaxtalar va Jahon Dengiz Transporti",
+        heroSubtitle: "Superyaxtalar, yelkanli katamaranlar, kruiz laynerlari va ulkan konteyner kemalarining texnik xususiyatlari, muhandislik yechimlari hamda jahon dengiz yo‘llari bilan tanishing.",
+        heroCtaFleet: "Flotiliyani Ko‘rish",
+        heroCtaGuide: "Dengiz Qo‘llanmasi",
+        hstat1Lbl: "Katalogdagi Kemalar",
+        hstat1Sub: "4 asosiy dengiz sinfi",
+        hstat2Lbl: "Eng Uzun Kema",
+        hstat2Sub: "Ultra Large Container Ship",
+        hstat3Lbl: "Yuqori Tezlik",
+        hstat3Sub: "Tezkor katamaran / yaxta",
+        hstat4Lbl: "Tillar & Rejim",
+        hstat4Sub: "O'ZB • RUS • ENG | Kun/Tun",
+        catKicker: "FLOTILIYA KATALOGI",
+        catTitle: "Yaxtalar va Dengiz Kemalarining Katalogi",
+        catSubtitle: "Istalgan kemani tanlang va uning uzunligi, tezligi, dvigatel tizimi hamda suzish yo‘nalishlari bilan batafsil tanishing.",
+        categories: {
+          all: "Barchasi",
+          superyacht: "Superyaxtalar",
+          sailing: "Yelkanli va Katamaranlar",
+          passenger: "Yo‘lovchi va Kruiz",
+          cargo: "Yuk va Tijorat Kemalar"
+        },
+        searchPlaceholder: "Yaxta, kema yoki hududni izlang...",
+        optFeatured: "Saralash: Tanlangan",
+        optLength: "Uzunlik bo‘yicha (eng uzun)",
+        optSpeed: "Tezlik bo‘yicha (eng tezkor)",
+        specLength: "Uzunlik",
+        specSpeed: "Maks. tezlik",
+        specRange: "Masofa / Sig‘im",
+        btnDetails: "Batafsil ma’lumot",
+        emptyMsg: "Filtr bo‘yicha kemalar topilmadi.",
+        emptyReset: "Filtrlarni tiklash",
+        compKicker: "TEXNIK TAQQOSLASH",
+        compTitle: "Kemalar Uzunligi va Tezligi Taqqoslovi",
+        compBtnLength: "Uzunlik (m)",
+        compBtnSpeed: "Tezlik (uzel)",
+        thVessel: "Kema / Yaxta",
+        thClass: "Sinfi",
+        thLength: "Uzunligi",
+        thSpeed: "Maks. Tezlik",
+        thPropulsion: "Dvigatel / Quvvat",
+        thRegion: "Asosiy Hudud",
+        guideKicker: "DENGIZ QO‘LLANMASI",
+        guideTitle: "Dengiz Transporti va Navigatsiya Asoslari",
+        gtabHulls: "Korpus va Kema Sinflari",
+        gtabNavigation: "Navigatsiya Tizimlari",
+        gtabRoutes: "Dengiz Yo‘llari va Hududlar",
+        mLblLength: "Uzunlik",
+        mLblSpeed: "Maks. Tezlik",
+        mLblPropulsion: "Dvigatel",
+        mLblCapacity: "Sig‘im / Masofa",
+        mSecOverview: "Umumiy Tavsif va Vazifasi",
+        mSecEngineering: "Muhandislik va Dizayn",
+        mSecOperations: "Suzish Hududlari va Qo‘llanilishi",
+        footerCopy: "© 2026 YACHT WORLD. Yaxtalar va dengiz transporti ensiklopediyasi (O'ZB • RUS • ENG).",
+        footerTheme: "KUN / TUN REJIMI FAOL"
+      },
+      ru: {
+        headerSub: "Энциклопедия Яхт, Судов и Морского Транспорта",
+        navFav: "Избранное",
+        themeDay: "День",
+        themeNight: "Ночь",
+        telemStatus: "МОРСКАЯ ТЕЛЕМЕТРИЯ АКТИВНА",
+        telemSea: "Шкала Бофорта: 3–4 балла (Слабый/умеренный ветер • 0.6–1.2м)",
+        telemSpeed: "1 узел = 1.852 км/ч (1 морская миля в час)",
+        heroBadge: "МИРОВАЯ ЭНЦИКЛОПЕДИЯ ФЛОТА И МОРСКОЙ ЛОГИСТИКИ",
+        heroTitle: "Роскошные Яхты и Мировой Морской Транспорт",
+        heroSubtitle: "Изучайте характеристики суперъяхт, парусных катамаранов, круизных лайнеров и сверхбольших контейнеровозов, их инженерные решения и главные морские маршруты.",
+        heroCtaFleet: "Смотреть Флот",
+        heroCtaGuide: "Морской Справочник",
+        hstat1Lbl: "Судов в Каталоге",
+        hstat1Sub: "4 ключевых класса",
+        hstat2Lbl: "Самое Длинное Судно",
+        hstat2Sub: "Ультра-контейнеровоз",
+        hstat3Lbl: "Высокая Скорость",
+        hstat3Sub: "Скоростной катамаран / яхта",
+        hstat4Lbl: "Языки и Режим",
+        hstat4Sub: "O'ZB • RUS • ENG | День/Ночь",
+        catKicker: "КАТАЛОГ СУДОВ",
+        catTitle: "Каталог Яхт и Морского Транспорта",
+        catSubtitle: "Выберите любое судно, чтобы изучить его длину, скорость, силовую установку и акватории плавания.",
+        categories: {
+          all: "Все",
+          superyacht: "Суперъяхты",
+          sailing: "Парусные и Катамараны",
+          passenger: "Пассажирские и Круизные",
+          cargo: "Грузовые и Торговые"
+        },
+        searchPlaceholder: "Поиск яхты, судна или региона...",
+        optFeatured: "Сортировка: Избранное",
+        optLength: "По длине (сначала длинные)",
+        optSpeed: "По скорости (сначала быстрые)",
+        specLength: "Длина",
+        specSpeed: "Макс. скорость",
+        specRange: "Дальность / Вмест.",
+        btnDetails: "Подробнее",
+        emptyMsg: "Суда по заданным фильтрам не найдены.",
+        emptyReset: "Сбросить фильтры",
+        compKicker: "ТЕХНИЧЕСКОЕ СРАВНЕНИЕ",
+        compTitle: "Сравнение Длины и Скорости Судов",
+        compBtnLength: "Длина (м)",
+        compBtnSpeed: "Скорость (узлов)",
+        thVessel: "Судно / Яхта",
+        thClass: "Класс",
+        thLength: "Длина",
+        thSpeed: "Макс. Скорость",
+        thPropulsion: "Силовая установка",
+        thRegion: "Регион",
+        guideKicker: "МОРСКОЙ СПРАВОЧНИК",
+        guideTitle: "Основы Морского Транспорта и Навигации",
+        gtabHulls: "Корпуса и Классы Судов",
+        gtabNavigation: "Навигационные Системы",
+        gtabRoutes: "Морские Пути и Акватории",
+        mLblLength: "Длина",
+        mLblSpeed: "Макс. Скорость",
+        mLblPropulsion: "Двигатель",
+        mLblCapacity: "Запас хода / Вмест.",
+        mSecOverview: "Общее Описание и Назначение",
+        mSecEngineering: "Инженерия и Конструкция",
+        mSecOperations: "Акватории и Эксплуатация",
+        footerCopy: "© 2026 YACHT WORLD. Энциклопедия яхт и морского транспорта (O'ZB • RUS • ENG).",
+        footerTheme: "РЕЖИМ ДЕНЬ / НОЧЬ АКТИВЕН"
+      },
+      en: {
+        headerSub: "Yachts, Vessels & Marine Transport Encyclopedia",
+        navFav: "Saved",
+        themeDay: "Day",
+        themeNight: "Night",
+        telemStatus: "MARITIME TELEMETRY ACTIVE",
+        telemSea: "Beaufort Scale: 3–4 (Gentle/Moderate Breeze • 0.6–1.2m)",
+        telemSpeed: "1 Knot = 1.852 km/h (1 Nautical Mile per hour)",
+        heroBadge: "GLOBAL MARITIME SHOWCASE & FLEET DATABASE",
+        heroTitle: "Luxury Yachts & World Marine Transport",
+        heroSubtitle: "Explore superyachts, sailing catamarans, ocean cruise liners, and ultra-large container ships—complete with specifications, naval architecture, and global shipping corridors.",
+        heroCtaFleet: "Explore Fleet",
+        heroCtaGuide: "Nautical Guide",
+        hstat1Lbl: "Cataloged Vessels",
+        hstat1Sub: "4 core maritime classes",
+        hstat2Lbl: "Longest Vessel",
+        hstat2Sub: "Ultra Large Container Ship",
+        hstat3Lbl: "Peak Speed",
+        hstat3Sub: "High-speed catamaran / yacht",
+        hstat4Lbl: "Languages & Mode",
+        hstat4Sub: "O'ZB • RUS • ENG | Day/Night",
+        catKicker: "FLEET SHOWCASE",
+        catTitle: "Yachts & Marine Transport Directory",
+        catSubtitle: "Select any vessel to inspect its length, top speed, propulsion architecture, and primary operating waters.",
+        categories: {
+          all: "All",
+          superyacht: "Superyachts",
+          sailing: "Sailing & Catamarans",
+          passenger: "Passenger & Cruise",
+          cargo: "Cargo & Commercial"
+        },
+        searchPlaceholder: "Search yacht, vessel, or region...",
+        optFeatured: "Sort: Featured",
+        optLength: "By Length (Longest first)",
+        optSpeed: "By Speed (Fastest first)",
+        specLength: "Length",
+        specSpeed: "Top Speed",
+        specRange: "Range / Cap.",
+        btnDetails: "View Details",
+        emptyMsg: "No vessels match your current filters.",
+        emptyReset: "Reset Filters",
+        compKicker: "TECHNICAL BENCHMARK",
+        compTitle: "Vessel Length & Speed Comparison",
+        compBtnLength: "Length (m)",
+        compBtnSpeed: "Speed (knots)",
+        thVessel: "Vessel / Yacht",
+        thClass: "Class",
+        thLength: "Length",
+        thSpeed: "Top Speed",
+        thPropulsion: "Propulsion",
+        thRegion: "Primary Region",
+        guideKicker: "NAUTICAL & MARITIME GUIDE",
+        guideTitle: "Marine Transport & Navigation Fundamentals",
+        gtabHulls: "Hull Forms & Vessel Classes",
+        gtabNavigation: "Navigation Systems",
+        gtabRoutes: "Shipping Lanes & Regions",
+        mLblLength: "Length",
+        mLblSpeed: "Top Speed",
+        mLblPropulsion: "Propulsion",
+        mLblCapacity: "Range / Capacity",
+        mSecOverview: "Overview & Operational Role",
+        mSecEngineering: "Naval Architecture & Engineering",
+        mSecOperations: "Operating Regions & Deployment",
+        footerCopy: "© 2026 YACHT WORLD. Yachts & Marine Transport Encyclopedia (O'ZB • RUS • ENG).",
+        footerTheme: "DAY / NIGHT MODE ACTIVE"
+      }
+    };
+
+    // 2. CURATED YACHTS & MARINE TRANSPORT DATABASE WITH REAL ONLINE PHOTOGRAPHY + FALLBACKS
+    const VESSELS = [
+      {
+        id: "azimut-grand",
+        category: "superyacht",
+        length: 78,
+        speed: 24,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlSYoEm7oGDwd19UxGACibOf4E244CYujVD3I2wwxO3A&s=10",
+        fallback: "https://images.pexels.com/photos/163236/luxury-yacht-boat-speed-water-163236.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "Aurelia 78m Explorer Superyacht",
+          region: "O‘rta yer dengizi (Monako, Sardiniya)",
+          propulsion: "Gibrid dizel-elektr (2 × 2,600 kVt)",
+          capacity: "4,800 dengiz mili • 12 mehmon",
+          short: "Uzoq masofali kruizlar uchun yaratilgan hashamatli superyaxta: keng palubalar, vertolyot maydonchasi va barqarorlashtirish tizimi.",
+          desc: "Aurelia 78m superyaxtasi uzoq dengiz safarlarida yuqori qulaylik va avtonomlikni ta’minlash uchun loyihalashtirilgan. Po‘lat korpus va alyuminiy ustki qism kemaga mustahkamlik hamda yengillik beradi.",
+          engineering: "Giroskopik va suzgichli stabilizatorlar langarda ham, yurish paytida ham chayqalishni kamaytiradi; gibrid rejimda esa past tezlikda shovqinsiz suzish mumkin.",
+          operations: "Yozda Fransiya Rivyerasi va Italiya orollarida, qishda esa Karib dengizi hamda Arab ko‘rfazi portlarida faoliyat yuritadi."
+        },
+        ru: {
+          name: "Aurelia 78m Explorer Superyacht",
+          region: "Средиземное море (Монако, Сардиния)",
+          propulsion: "Гибрид дизель-электро (2 × 2600 кВт)",
+          capacity: "4800 морских миль • 12 гостей",
+          short: "Океанская суперъяхта для дальних переходов с просторными палубами, вертолётной площадкой и системой стабилизации.",
+          desc: "Суперъяхта Aurelia длиной 78 метров сочетает дальность автономного плавания с пятизвёздочным комфортом. Стальной корпус и алюминиевая надстройка обеспечивают надёжность и оптимальный вес.",
+          engineering: "Активные стабилизаторы качки и гибридная силовая установка позволяют двигаться тихо и экономично как на стоянке, так и на крейсерском ходу.",
+          operations: "Летом курсирует у берегов Лазурного берега и Италии, а зимой переходит в акватории Карибского бассейна и Персидского залива."
+        },
+        en: {
+          name: "Aurelia 78m Explorer Superyacht",
+          region: "Mediterranean Sea (Monaco, Sardinia)",
+          propulsion: "Hybrid Diesel-Electric (2 × 2,600 kW)",
+          capacity: "4,800 NM range • 12 guests",
+          short: "Long-range explorer superyacht featuring multi-deck lounges, tender garage, and zero-speed stabilization.",
+          desc: "Designed for extended ocean passages without sacrificing resort-grade comfort, Aurelia 78m pairs a displacement steel hull with a lightweight aluminum superstructure.",
+          engineering: "Fin and gyroscopic stabilizers minimize roll at anchor and underway, while hybrid propulsion enables whisper-quiet low-speed cruising.",
+          operations: "Operates across the French Riviera and Western Mediterranean in summer, repositioning to the Caribbean and Gulf waters in winter."
+        }
+      },
+      {
+        id: "catamaran-lagoon",
+        category: "sailing",
+        length: 24,
+        speed: 19,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCe-iGXhfBg8Ij89wPz4FQumJ3bxyNTYqX_46-tBRUyA&s=10",
+        fallback: "https://images.pexels.com/photos/1295138/pexels-photo-1295138.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "Zephyr 80ft Ocean Catamaran",
+          region: "Karib havzasi va Egey dengizi",
+          propulsion: "Karbon yelkanlar + 2 × 220 ot kuchi",
+          capacity: "3,200 dengiz mili • 10 yo‘lovchi",
+          short: "Ikki korpusli sayyohlik katamaran: sayoz qo‘ltiqlarga bemalol kiradi va shamol energiyasidan samarali foydalanadi.",
+          desc: "Ikki korpusli (catamaran) konstruksiya katta ichki maydon va deyarli tik suzish burchagini ta’minlaydi. Karbon machta va zamonaviy yelkanlar shamol kuchidan maksimal foydalanadi.",
+          engineering: "Kichik cho‘kish chuqurligi (draft) marjon riflari va sayoz lagunalarga xavfsiz yaqinlashish imkonini beradi; quyosh panellari bort energiyasini qo‘llab-quvvatlaydi.",
+          operations: "Karib arxipelaglari, Gretsiya orollari va Tinch okeanining tropik lagunalarida ideal sayohat kemasi hisoblanadi."
+        },
+        ru: {
+          name: "Zephyr 80ft Ocean Catamaran",
+          region: "Карибский бассейн и Эгейское море",
+          propulsion: "Карбоновый парус + 2 × 220 л.с.",
+          capacity: "3200 морских миль • 10 гостей",
+          short: "Океанский катамаран с малой осадкой, просторным салоном и высокой остойчивостью под парусом.",
+          desc: "Двухкорпусная архитектура катамарана обеспечивает выдающуюся стабильность без сильного крена и создаёт просторные жилые зоны над водой.",
+          engineering: "Малая осадка позволяет заходить в мелководные бухты и лагуны, а энергосистема с солнечными модулями снижает расход топлива.",
+          operations: "Идеально подходит для островных маршрутов Карибского моря, Греции и тропических архипелагов."
+        },
+        en: {
+          name: "Zephyr 80ft Ocean Catamaran",
+          region: "Caribbean Basin & Aegean Sea",
+          propulsion: "Carbon Sail Plan + Twin 220 HP",
+          capacity: "3,200 NM range • 10 guests",
+          short: "Twin-hull cruising catamaran combining shallow draft access, wide living spaces, and wind-assisted efficiency.",
+          desc: "Twin-hull geometry delivers upright sailing stability and expansive deck volume while keeping fuel consumption low on coastal and offshore passages.",
+          engineering: "A shallow draft unlocks secluded anchorages and lagoons, complemented by high-efficiency sails and solar-assisted house battery banks.",
+          operations: "Well-suited for island-hopping across the Caribbean, Greek islands, and warm-water archipelagos."
+        }
+      },
+      {
+        id: "regatta-monohull",
+        category: "sailing",
+        length: 32,
+        speed: 22,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS544QmjL5DA3mPFdTMvpEJIvgdVmRirjCumR9KwDgWhg&s",
+        fallback: "https://images.pexels.com/photos/273886/pexels-photo-273886.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "Valkyrie 105ft Performance Sloop",
+          region: "Atlantika va Shimoliy dengiz",
+          propulsion: "Bosh yelkan + genuya + 350 ot kuchli yordamchi",
+          capacity: "4,100 dengiz mili • 8 ekipaj/mehmon",
+          short: "Tezkor bir korpusli (monohull) yelkanli yaxta — uzoq okean regatalari va shamolli yo‘nalishlar uchun yaratilgan.",
+          desc: "Valkyrie 105ft an’anaviy bir korpusli yaxta estetikasini zamonaviy kompozit materiallar va chuqur ko‘tariluvchi kil (lifting keel) texnologiyasi bilan birlashtiradi.",
+          engineering: "Kompozit korpus vaznni kamaytiradi, gidravlik kil esa chuqur suvlarda barqarorlikni oshiradi, portga kirishda esa tortiladi.",
+          operations: "Okean o‘tishlari, regatalar va shamolli dengiz yo‘nalishlarida ishonchli boshqaruvni ta’minlaydi."
+        },
+        ru: {
+          name: "Valkyrie 105ft Performance Sloop",
+          region: "Атлантика и Северное море",
+          propulsion: "Парусное вооружение + вспомогательный 350 л.с.",
+          capacity: "4100 морских миль • 8 человек",
+          short: "Быстроходная однокорпусная парусная яхта для океанских переходов и спортивных регат.",
+          desc: "Классический силуэт однокорпусной яхты сочетается с лёгким композитным корпусом и подъёмным килем для гибкости в разных глубинах.",
+          engineering: "Подъёмный киль улучшает лавировочные качества на открытой воде и позволяет безопасно подходить к береговым маринам.",
+          operations: "Эксплуатируется в океанских переходах, парусных регатах и прибрежных круизах."
+        },
+        en: {
+          name: "Valkyrie 105ft Performance Sloop",
+          region: "North Atlantic & Northern Seas",
+          propulsion: "High-Aspect Sail Plan + 350 HP Aux",
+          capacity: "4,100 NM range • 8 crew/guests",
+          short: "High-performance monohull sailing yacht built for brisk offshore passages and bluewater handling.",
+          desc: "Valkyrie 105ft blends sleek monohull lines with advanced composite construction and a lifting keel for versatile depth capability.",
+          engineering: "A lifting keel provides strong righting moment offshore while retracting for easier harbor and shallower coastal entry.",
+          operations: "Deployed on bluewater passages, coastal rallies, and wind-driven maritime voyages."
+        }
+      },
+      {
+        id: "oceania-liner",
+        category: "passenger",
+        length: 294,
+        speed: 23,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWgi3LaRdcDoTaEtqhzsA--khDalTYXNDhGLg3gFvhmQ&s=10",
+        fallback: "https://images.pexels.com/photos/662453/pexels-photo-662453.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "Poseidon Horizon Cruise Liner",
+          region: "O‘rta yer dengizi, Shimoliy Yevropa va Karib",
+          propulsion: "Azipod elektr podlari + LNG/MDO (42 MVt)",
+          capacity: "2,650 yo‘lovchi • 1,050 ekipaj",
+          short: "Zamonaviy dengiz kruiz layneri — minglab yo‘lovchiga xalqaro portlararo xavfsiz va qulay sayohat taqdim etadi.",
+          desc: "Zamonaviy kruiz kemalari suzuvchi shahar kabi ishlaydi: navigatsiya ko‘prigi, restoranlar, tibbiy blok va xalqaro SOLAS xavfsizlik tizimlari bilan jihozlangan.",
+          engineering: "Azipod aylanuvchi elektr harakatlantirgichlar kemaga yuqori manyovrlik beradi, chiqindilarni tozalash tizimlari esa ekologik standartlarga mos keladi.",
+          operations: "Barselona, Rim, Bergen, Mayami kabi yirik kruiz portlari o‘rtasida mavsumiy marshrutlarda qatnaydi."
+        },
+        ru: {
+          name: "Poseidon Horizon Cruise Liner",
+          region: "Средиземноморье, Северная Европа, Карибы",
+          propulsion: "Винторулевые колонки Azipod (42 МВт)",
+          capacity: "2650 пассажиров • 1050 экипаж",
+          short: "Современный морской круизный лайнер с высокой маневренностью и полным циклом бортовой инфраструктуры.",
+          desc: "Круизный лайнер объединяет пассажирский комфорт, развитую бортовую энергетику и строгие международные стандарты безопасности мореплавания.",
+          engineering: "Поворотные электрические колонки упрощают швартовку в узких портах и повышают топливную эффективность на маршруте.",
+          operations: "Выполняет регулярные круизные рейсы между крупными портами Европы, Америки и Средиземноморья."
+        },
+        en: {
+          name: "Poseidon Horizon Cruise Liner",
+          region: "Mediterranean, Northern Europe & Caribbean",
+          propulsion: "Podded Electric Propulsion (42 MW)",
+          capacity: "2,650 passengers • 1,050 crew",
+          short: "Modern ocean cruise vessel engineered for multi-port itineraries, high maneuverability, and passenger comfort.",
+          desc: "Operating as a self-contained maritime community, a modern cruise ship integrates bridge navigation systems, hospitality decks, and SOLAS safety standards.",
+          engineering: "Azimuthing electric pods improve harbor maneuvering without tugs and support smoother vibration-damped cruising.",
+          operations: "Sails seasonal regional circuits linking major cruise terminals across Europe, the Caribbean, and coastal hubs."
+        }
+      },
+      {
+        id: "fast-ferry-cat",
+        category: "passenger",
+        length: 92,
+        speed: 34,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQj2m7NTG-TrYkrUox3v3G2Eg0VMZ4u3cik1UQExtIsw&s=10",
+        fallback: "https://images.pexels.com/photos/1430672/pexels-photo-1430672.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "SeaArrow 92m High-Speed Ferry",
+          region: "Orollararo va qirg‘oqbo‘yi yo‘nalishlari",
+          propulsion: "4 × Tezkor dizel + suv purkagichlar (Waterjet)",
+          capacity: "800 yo‘lovchi + 180 avtomobil",
+          short: "Suv purkagichli (waterjet) tezkor parom — qirg‘oq va orollar orasida yo‘lovchi hamda transportni tez yetkazadi.",
+          desc: "Tezkor paromlar qisqa va o‘rta masofali dengiz aloqalarida vaqtni tejash uchun yaratilgan. Yengil alyuminiy korpus yuqori tezlikka erishishga yordam beradi.",
+          engineering: "Waterjet (suv reaktiv) harakatlantirgichlar sayoz portlarda aniq burilish va tez to‘xtash imkonini beradi.",
+          operations: "Orollararo qatnov, qirg‘oq shaharlari bog‘lanishi va kunlik yo‘lovchi-avtomobil tashuvlarida qo‘llaniladi."
+        },
+        ru: {
+          name: "SeaArrow 92m High-Speed Ferry",
+          region: "Межостровные и прибрежные линии",
+          propulsion: "4 × Высокооборотный дизель + водомёты",
+          capacity: "800 пассажиров + 180 авто",
+          short: "Скоростной паром с водомётными движителями для быстрой перевозки пассажиров и транспорта между берегами.",
+          desc: "Скоростные паромы связывают острова и прибрежные города, сокращая время в пути по сравнению с традиционными судами.",
+          engineering: "Водомётные движители обеспечивают высокую скорость, точную маневренность в портах и снижают риск при работе на мелководье.",
+          operations: "Используется на регулярных региональных и межостровных линиях с высокой оборачиваемостью."
+        },
+        en: {
+          name: "SeaArrow 92m High-Speed Ferry",
+          region: "Island Ferries & Coastal Corridors",
+          propulsion: "Quad High-Speed Diesel + Waterjets",
+          capacity: "800 passengers + 180 vehicles",
+          short: "Fast passenger-and-vehicle ferry using waterjet propulsion for rapid coastal and island connections.",
+          desc: "High-speed ferries link coastal hubs and islands with rapid turnaround times, using lightweight marine aluminum to maintain brisk speeds.",
+          engineering: "Waterjet propulsion delivers crisp directional control in tight terminals and strong performance across coastal chop.",
+          operations: "Operates short-to-medium sea crossings linking islands, peninsulas, and regional ports."
+        }
+      },
+      {
+        id: "titan-container",
+        category: "cargo",
+        length: 400,
+        speed: 22.5,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD6EBqG0LYOSCEs4ZUQ5qoa5neTmBdBozmoqETPd5QHA&s=10",
+        fallback: "https://images.pexels.com/photos/906982/pexels-photo-906982.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "Meridian 24,000 TEU Container Ship",
+          region: "Global okean yo‘llari (Osiyo — Yevropa)",
+          propulsion: "2-taktli kam aylanishli dizel + dual-fuel tizimi",
+          capacity: "24,000 TEU konteyner",
+          short: "Jahon savdosining asosiy ustuni — o‘n minglab standart konteynerlarni qit’alararo tashuvchi ulkan kema.",
+          desc: "Ultra-katta konteyner kemalari (ULCV) global ta’minot zanjirlarida sanoat mahsulotlari, elektronika va iste’mol tovarlarini eng past birlik tannarxida tashiydi.",
+          engineering: "Keng korpus, chuqur cho‘kish va optimallashtirilgan bulbli burun qismi (bulbous bow) katta yuk bilan ham gidrodinamik samaradorlikni saqlaydi.",
+          operations: "Sharqiy Osiyo, Suvaysh kanali, Rotterdam, Shanxay va Singapur kabi chuqur suvli xalqaro xablar o‘rtasida qatnaydi."
+        },
+        ru: {
+          name: "Meridian 24,000 TEU Container Ship",
+          region: "Глобальные океанские линии (Азия — Европа)",
+          propulsion: "Низкооборотный 2-тактный дизель (dual-fuel)",
+          capacity: "24 000 TEU контейнеров",
+          short: "Магистральный контейнеровоз сверхбольшой вместимости для межконтинентальных грузоперевозок.",
+          desc: "Суда класса ULCV обеспечивают основу мировой морской торговли, перевозя десятки тысяч контейнеров между крупнейшими хабами планеты.",
+          engineering: "Оптимизированные обводы корпуса, бульбовая оконечность и современные системы управления топливом повышают энергоэффективность на дальних переходах.",
+          operations: "Работает на магистральных океанских маршрутах между портами Азии, Ближнего Востока и Европы."
+        },
+        en: {
+          name: "Meridian 24,000 TEU Container Ship",
+          region: "Global Trunk Lanes (Asia — Europe)",
+          propulsion: "Low-Speed 2-Stroke Dual-Fuel Marine Engine",
+          capacity: "24,000 TEU containers",
+          short: "Ultra-large container vessel (ULCV) forming the backbone of intercontinental containerized trade.",
+          desc: "Ultra-large container ships move massive volumes of manufactured goods and trade cargo across oceans with high scale efficiency.",
+          engineering: "A finely tuned hull form, bulbous bow, and dual-fuel propulsion support long-haul ocean transit between deep-water terminals.",
+          operations: "Serves major deep-water container hubs across East Asia, the Suez corridor, and Northern Europe."
+        }
+      },
+      {
+        id: "lng-carrier",
+        category: "cargo",
+        length: 299,
+        speed: 19.5,
+        image: "https://images.unsplash.com/photo-1605745341112-85968b19335b?auto=format&fit=crop&w=1000&q=80",
+        fallback: "https://images.pexels.com/photos/2144905/pexels-photo-2144905.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "CryoStar 174,000 m³ LNG Carrier",
+          region: "Energetika terminallari va xalqaro bo‘g‘ozlar",
+          propulsion: "DFDE / X-DF gaz-dizel tizimi",
+          capacity: "174,000 m³ suyultirilgan gaz (LNG)",
+          short: "Suyultirilgan tabiiy gazni -162°C haroratda maxsus kriogen tanklarda tashuvchi ixtisoslashgan tanker.",
+          desc: "LNG tashuvchi kemalar tabiiy gazni hajmini ~600 barobar kichraytirgan holda suyultirilgan holatda xavfsiz okean tashuvlarini amalga oshiradi.",
+          engineering: "Membranali yoki sferik kriogen izolyatsiya tanklari past haroratni saqlaydi, bug‘langan gaz (boil-off gas) esa dvigatel yoqilg‘isi sifatida ishlatiladi.",
+          operations: "Suyultirish zavodlaridan (liquefaction) qabul qilish terminallarigacha (regasification) maxsus dengiz yo‘laklari orqali harakatlanadi."
+        },
+        ru: {
+          name: "CryoStar 174,000 m³ LNG Carrier",
+          region: "СПГ-терминалы и мировые проливы",
+          propulsion: "Газодизельная установка (X-DF / DFDE)",
+          capacity: "174 000 м³ сжиженного газа (СПГ)",
+          short: "Специализированное судно-газовоз для транспортировки СПГ в криогенных танках при -162°C.",
+          desc: "СПГ-танкеры позволяют доставлять природный газ морским путём туда, где прокладка трубопроводов невозможна или нецелесообразна.",
+          engineering: "Многослойная криогенная изоляция удерживает сверхнизкую температуру, а образующийся отпарной газ эффективно используется в силовой установке.",
+          operations: "Курсирует между терминалами сжижения и регазификации по глубоководным морским маршрутам."
+        },
+        en: {
+          name: "CryoStar 174,000 m³ LNG Carrier",
+          region: "LNG Terminals & Deep-Water Sea Lanes",
+          propulsion: "Dual-Fuel Marine Propulsion (X-DF / DFDE)",
+          capacity: "174,000 m³ Liquefied Natural Gas",
+          short: "Specialized liquefied natural gas carrier transporting cryogenic cargo at roughly -162°C (-260°F).",
+          desc: "LNG carriers transport natural gas across oceans in liquid form, occupying roughly one-six-hundredth of its gaseous volume at atmospheric pressure.",
+          engineering: "Insulated containment tanks maintain cryogenic temperatures while boil-off gas management supports propulsion efficiency.",
+          operations: "Operates dedicated point-to-point energy routes between liquefaction export plants and regasification terminals."
+        }
+      },
+      {
+        id: "roro-transport",
+        category: "cargo",
+        length: 200,
+        speed: 20,
+        image: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1000&q=80",
+        fallback: "https://images.pexels.com/photos/1117210/pexels-photo-1117210.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        uz: {
+          name: "AtlanticBridge Ro-Ro & Car Carrier",
+          region: "Avtomobil va maxsus texnika portlari",
+          propulsion: "Yagona 2-taktli dengiz dizeli + boshqaruv thrusterlari",
+          capacity: "6,500 yengil avtomobil ekvivalenti (CEU)",
+          short: "G‘ildirakli texnika (avtomobil, yuk mashinasi, maxsus texnika) uchun rampali ko‘p palubali yuk kemasi.",
+          desc: "Ro-Ro (Roll-on/Roll-off) kemalar texnikani kranlarsiz, maxsus rampalar orqali o‘z yurishi bilan ichki palubalarga kiritish va tushirish imkonini beradi.",
+          engineering: "Ko‘p qavatli yopiq palubalar va kuchli orqa/yon rampalar yuklash-tushirish vaqtini keskin qisqartiradi; bow thrusterlar portda yordam beradi.",
+          operations: "Avtomobil zavodlari joylashgan portlar, dengiz logistika markazlari va qit’alararo savdo yo‘nalishlarida ishlaydi."
+        },
+        ru: {
+          name: "AtlanticBridge Ro-Ro & Car Carrier",
+          region: "Автомобильные и ро-ро терминалы",
+          propulsion: "2-тактный судовой дизель + подруливающие устр.",
+          capacity: "6500 машино-мест (CEU)",
+          short: "Многопалубное судно типа Ro-Ro с аппарелями для перевозки колёсной техники и автомобилей.",
+          desc: "Суда Ro-Ro (Roll-on/Roll-off) позволяют накатывать и выкатывать автомобили и спецтехнику своим ходом по специальным рампам.",
+          engineering: "Регулируемые внутренние палубы, кормовые и бортовые аппарели ускоряют обработку грузов в порту и защищают технику от морской погоды.",
+          operations: "Обслуживает международные автомобильные линии и региональные морские перевозки техники."
+        },
+        en: {
+          name: "AtlanticBridge Ro-Ro & Car Carrier",
+          region: "Ro-Ro Terminals & Global Auto Ports",
+          propulsion: "2-Stroke Marine Diesel + Bow/Stern Thrusters",
+          capacity: "6,500 Car Equivalent Units (CEU)",
+          short: "Roll-on/roll-off vessel with stern and side ramps built for vehicles, trucks, and wheeled cargo.",
+          desc: "Ro-Ro vessels allow wheeled vehicles and machinery to drive directly on and off internal decks via heavy-duty ramps, streamlining port turnaround.",
+          engineering: "Enclosed multi-level vehicle decks shield cargo from sea spray, while bow and stern thrusters aid precision berthing.",
+          operations: "Runs established ocean trade routes connecting automotive manufacturing hubs and regional distribution ports."
+        }
+      }
+    ];
+
+    // 3. MARITIME GUIDE DATA (3 TABS × 3 LANGUAGES)
+    const GUIDE_DATA = {
+      uz: {
+        hulls: [
+          {
+            title: "Deplasman vs. Glissirovka (Planing)",
+            desc: "Deplasman korpuslar suvni siqib chiqarib, uzoq masofada kam yoqilg‘i bilan barqaror suzadi (superyaxtalar, yuk kemalari). Glissirovka korpuslari esa yuqori tezlikda suv yuzasiga ko‘tarilib, ishqalanishni kamaytiradi."
+          },
+          {
+            title: "Bir Korpusli vs. Katamaran / Trimaran",
+            desc: "Monohull klassik muvozanat va okean chidamliligini beradi; katamaran va trimaran esa keng paluba, kamroq chayqalish va sayoz suvlarga kirish imkoniyati bilan ajralib turadi."
+          },
+          {
+            title: "Tijorat Kemalarining Ixtisoslashuvi",
+            desc: "Konteyner kemalari standart konteynerlarni, LNG tankerlar kriogen gazni, Ro-Ro kemalar g‘ildirakli texnikani, kruiz laynerlari esa yo‘lovchi infratuzilmasini tashiydi."
+          }
+        ],
+        navigation: [
+          {
+            title: "AIS (Automatic Identification System)",
+            desc: "Kemaning koordinatalari, kursi, tezligi va identifikatorini boshqa kemalar hamda qirg‘oq stansiyalariga avtomatik uzatuvchi xavfsizlik tizimi."
+          },
+          {
+            title: "ECDIS va Dengiz Radari",
+            desc: "Elektron navigatsion xaritalar (ECDIS) chuqurliklar, sayozliklar va mayoqlarni ko‘rsatadi, radar esa tuman va tunda boshqa kemalar hamda to‘siqlarni aniqlaydi."
+          },
+          {
+            title: "Uzel (Knot) va Bofort Shkalasi",
+            desc: "Dengizda tezlik uzelda (1 dengiz mili/soat = 1.852 km/soat) o‘lchanadi. Bofort shkalasi esa shamol kuchi va to‘lqin holatini 0 dan 12 ballgacha baholaydi."
+          }
+        ],
+        routes: [
+          {
+            title: "O‘rta Yer Dengizi va Karib Havzasi",
+            desc: "Yaxtachilik va kruiz mavsumlarining eng mashhur markazlari: qulay iqlim, ko‘plab qo‘ltiqlar, tarixiy portlar va rivojlangan marina infratuzilmasi."
+          },
+          {
+            title: "Suvaysh, Panama va Malakka Yo‘laklari",
+            desc: "Jahon savdo kemalari uchun strategik dengiz bo‘g‘ozlari va kanallari — ular okeanlararo masofani minglab kilometrlarga qisqartiradi."
+          },
+          {
+            title: "Shimoliy Yevropa va Atlantika",
+            desc: "Tajribali ekipajlar, uzoq masofali yaxtalar va tijorat flotlari uchun o‘zgaruvchan ob-havo, kuchli oqimlar hamda chuqur suvli portlar hududi."
+          }
+        ]
+      },
+      ru: {
+        hulls: [
+          {
+            title: "Водоизмещающие и глиссирующие корпуса",
+            desc: "Водоизмещающие суда (суперъяхты, грузовой флот) экономичны на дальних переходах, а глиссирующие выходят на поверхность воды для достижения высокой скорости."
+          },
+          {
+            title: "Монокорпусные суда и катамараны",
+            desc: "Однокорпусные суда ценятся за классическую мореходность, тогда как катамараны предлагают большую площадь палуб, малую осадку и меньший крен."
+          },
+          {
+            title: "Специализация торгового флота",
+            desc: "Контейнеровозы перевозят стандартные контейнеры, газовозы — криогенный СПГ, суда Ro-Ro — колёсную технику, а круизные лайнеры — пассажиров."
+          }
+        ],
+        navigation: [
+          {
+            title: "АИС (Автоматическая идентификационная система)",
+            desc: "Система обмена данными о курсе, скорости, координатах и статусе судна между кораблями и береговыми службами для предотвращения столкновений."
+          },
+          {
+            title: "ЭКНИС (ECDIS) и судовой радар",
+            desc: "Электронные навигационные карты отображают глубины и навигационные опасности, а радиолокатор помогает ориентироваться в тумане, ночью и в шторм."
+          },
+          {
+            title: "Узлы и шкала Бофорта",
+            desc: "Скорость на море измеряется в узлах (1 узел = 1.852 км/ч), а шкала Бофорта описывает силу ветра и волнение моря от 0 до 12 баллов."
+          }
+        ],
+        routes: [
+          {
+            title: "Средиземноморье и Карибский бассейн",
+            desc: "Ключевые регионы яхтинга и круизного судоходства с развитой сетью марин, живописными бухтами и сезонными маршрутами."
+          },
+          {
+            title: "Суэц, Панама и Малаккский пролив",
+            desc: "Стратегические морские артерии мировой торговли, существенно сокращающие маршруты между океанами и континентами."
+          },
+          {
+            title: "Северная Европа и Атлантика",
+            desc: "Направления для дальних походов и коммерческого флота с динамичной погодой, приливами и крупными глубоководными портами."
+          }
+        ]
+      },
+      en: {
+        hulls: [
+          {
+            title: "Displacement vs. Planing Hulls",
+            desc: "Displacement hulls push through the water for long-range fuel efficiency (superyachts, cargo ships), while planing hulls ride higher on top of the water at speed."
+          },
+          {
+            title: "Monohulls vs. Catamarans",
+            desc: "Monohulls offer classic sea-keeping and deep-keel stability; catamarans provide wider deck space, shallow draft access, and level sailing."
+          },
+          {
+            title: "Specialized Commercial Fleet Classes",
+            desc: "Container ships carry standardized TEU boxes, LNG carriers transport cryogenic gas, Ro-Ro ships handle wheeled cargo, and cruise liners serve passengers."
+          }
+        ],
+        navigation: [
+          {
+            title: "AIS (Automatic Identification System)",
+            desc: "Broadcasts a vessel's identity, position, speed, and heading to nearby ships and coastal authorities to enhance maritime situational awareness."
+          },
+          {
+            title: "ECDIS & Marine Radar",
+            desc: "Electronic Chart Display and Information Systems (ECDIS) display bathymetry and hazards, while radar tracks vessels and buoys in fog or night."
+          },
+          {
+            title: "Knots & The Beaufort Scale",
+            desc: "Marine speed is measured in knots (1 nautical mile per hour = 1.852 km/h), while the Beaufort scale rates wind force and sea state from 0 to 12."
+          }
+        ],
+        routes: [
+          {
+            title: "Mediterranean & Caribbean Seas",
+            desc: "Premier yachting and cruise regions featuring extensive marinas, sheltered anchorages, and well-established seasonal cruising grounds."
+          },
+          {
+            title: "Suez, Panama & Malacca Corridors",
+            desc: "Vital maritime chokepoints and canals that shorten inter-ocean shipping distances and connect major global trade hubs."
+          },
+          {
+            title: "Northern Europe & Atlantic Ocean",
+            desc: "Dynamic maritime waters demanding capable vessels, tidal awareness, and deep-water port infrastructure for offshore and commercial transit."
+          }
+        ]
+      }
+    };
+
+    // 4. STATE
+    let lang = 'uz';
+    let isNight = false;
+    let selectedCategory = 'all';
+    let searchText = '';
+    let sortMode = 'featured';
+    let onlySaved = false;
+    let savedIds = JSON.parse(localStorage.getItem('yw_saved') || '[]');
+    let compareMetric = 'length';
+    let guideTab = 'hulls';
+    let currentModalVesselId = null;
+
+    // 5. IMAGE FALLBACK HELPER
+    function attachImageFallback(imgEl) {
+      if (!imgEl) return;
+      imgEl.onerror = function () {
+        const fb = imgEl.getAttribute('data-fallback');
+        if (fb && imgEl.src !== fb) {
+          imgEl.src = fb;
+        } else {
+          imgEl.src = "https://placehold.co/800x500/0f172a/e2e8f0?text=YACHT+WORLD";
+        }
+      };
+    }
+
+    function applyPhotoMoodFilters() {
+      const moodClass = isNight ? 'maritime-photo-night' : 'maritime-photo-day';
+      const removeClass = isNight ? 'maritime-photo-day' : 'maritime-photo-night';
+      document.querySelectorAll('img').forEach(img => {
+        img.classList.remove(removeClass);
+        img.classList.add(moodClass);
+      });
+    }
+
+    // 6. LANGUAGE & THEME SWITCHERS
+    function setLanguage(newLang) {
+      lang = newLang;
+      document.documentElement.lang = newLang;
+
+      ['uz', 'ru', 'en'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === newLang) {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-white dark:bg-slate-800 text-sky-700 dark:text-amber-400 shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+
+      const t = UI[newLang];
+      document.getElementById('header-subtitle').textContent = t.headerSub;
+      document.getElementById('nav-fav-label').textContent = t.navFav;
+      document.getElementById('theme-label').textContent = isNight ? t.themeDay : t.themeNight;
+
+      document.getElementById('telem-status').textContent = t.telemStatus;
+      document.getElementById('telem-sea-state').textContent = t.telemSea;
+      document.getElementById('telem-speed-ref').textContent = t.telemSpeed;
+
+      document.getElementById('hero-badge').textContent = t.heroBadge;
+      document.getElementById('hero-title').textContent = t.heroTitle;
+      document.getElementById('hero-subtitle').textContent = t.heroSubtitle;
+      document.getElementById('hero-cta-fleet').textContent = t.heroCtaFleet;
+      document.getElementById('hero-cta-guide').textContent = t.heroCtaGuide;
+
+      document.getElementById('hstat-1-lbl').textContent = t.hstat1Lbl;
+      document.getElementById('hstat-1-sub').textContent = t.hstat1Sub;
+      document.getElementById('hstat-2-lbl').textContent = t.hstat2Lbl;
+      document.getElementById('hstat-2-sub').textContent = t.hstat2Sub;
+      document.getElementById('hstat-3-lbl').textContent = t.hstat3Lbl;
+      document.getElementById('hstat-3-sub').textContent = t.hstat3Sub;
+      document.getElementById('hstat-4-lbl').textContent = t.hstat4Lbl;
+      document.getElementById('hstat-4-sub').textContent = t.hstat4Sub;
+
+      document.getElementById('cat-kicker').textContent = t.catKicker;
+      document.getElementById('cat-title').textContent = t.catTitle;
+      document.getElementById('cat-subtitle').textContent = t.catSubtitle;
+
+      document.getElementById('vessel-search').placeholder = t.searchPlaceholder;
+      document.getElementById('opt-featured').textContent = t.optFeatured;
+      document.getElementById('opt-length').textContent = t.optLength;
+      document.getElementById('opt-speed').textContent = t.optSpeed;
+
+      document.getElementById('empty-msg').textContent = t.emptyMsg;
+      document.getElementById('empty-reset-btn').textContent = t.emptyReset;
+
+      document.getElementById('comp-kicker').textContent = t.compKicker;
+      document.getElementById('comp-title').textContent = t.compTitle;
+      document.getElementById('comp-btn-length').textContent = t.compBtnLength;
+      document.getElementById('comp-btn-speed').textContent = t.compBtnSpeed;
+
+      document.getElementById('th-vessel').textContent = t.thVessel;
+      document.getElementById('th-class').textContent = t.thClass;
+      document.getElementById('th-length').textContent = t.thLength;
+      document.getElementById('th-speed').textContent = t.thSpeed;
+      document.getElementById('th-propulsion').textContent = t.thPropulsion;
+      document.getElementById('th-region').textContent = t.thRegion;
+
+      document.getElementById('guide-kicker').textContent = t.guideKicker;
+      document.getElementById('guide-title').textContent = t.guideTitle;
+      document.getElementById('gtab-hulls').textContent = t.gtabHulls;
+      document.getElementById('gtab-navigation').textContent = t.gtabNavigation;
+      document.getElementById('gtab-routes').textContent = t.gtabRoutes;
+
+      document.getElementById('m-lbl-length').textContent = t.mLblLength;
+      document.getElementById('m-lbl-speed').textContent = t.mLblSpeed;
+      document.getElementById('m-lbl-propulsion').textContent = t.mLblPropulsion;
+      document.getElementById('m-lbl-capacity').textContent = t.mLblCapacity;
+      document.getElementById('m-sec-overview').textContent = t.mSecOverview;
+      document.getElementById('m-sec-engineering').textContent = t.mSecEngineering;
+      document.getElementById('m-sec-operations').textContent = t.mSecOperations;
+
+      document.getElementById('footer-copy').textContent = t.footerCopy;
+      document.getElementById('footer-theme-info').textContent = t.footerTheme;
+
+      renderCategoryPills();
+      renderVesselsGrid();
+      renderComparisonSection();
+      renderGuideSection();
+      if (currentModalVesselId) fillModalContent(currentModalVesselId);
+    }
+
+    function toggleTheme() {
+      isNight = !isNight;
+      const html = document.documentElement;
+      const sun = document.getElementById('sun-icon');
+      const moon = document.getElementById('moon-icon');
+      const label = document.getElementById('theme-label');
+      const t = UI[lang];
+
+      if (isNight) {
+        html.classList.add('dark');
+        sun.classList.remove('hidden');
+        moon.classList.add('hidden');
+        label.textContent = t.themeDay;
+      } else {
+        html.classList.remove('dark');
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
+        label.textContent = t.themeNight;
+      }
+      applyPhotoMoodFilters();
+    }
+
+    // 7. CATALOG FILTERING, SAVING & RENDERING
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      const cats = ['all', 'superyacht', 'sailing', 'passenger', 'cargo'];
+      const labels = UI[lang].categories;
+
+      container.innerHTML = cats.map(c => {
+        const active = !onlySaved && selectedCategory === c;
+        return `
+          <button onclick="selectCategory('${c}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            active
+              ? 'bg-sky-700 dark:bg-amber-500 text-white dark:text-slate-950 shadow-sm'
+              : 'bg-white dark:bg-maritime-panel text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-maritime-borderDark hover:border-sky-600 dark:hover:border-amber-400'
+          }">
+            ${labels[c]}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      onlySaved = false;
+      selectedCategory = cat;
+      document.getElementById('fav-btn').classList.remove('ring-2', 'ring-amber-500');
+      renderCategoryPills();
+      renderVesselsGrid();
+    }
+
+    function toggleFavoritesFilter() {
+      onlySaved = !onlySaved;
+      const btn = document.getElementById('fav-btn');
+      if (onlySaved) {
+        btn.classList.add('ring-2', 'ring-amber-500');
+      } else {
+        btn.classList.remove('ring-2', 'ring-amber-500');
+      }
+      renderCategoryPills();
+      renderVesselsGrid();
+    }
+
+    function onSearchChange(val) {
+      searchText = val.trim().toLowerCase();
+      renderVesselsGrid();
+    }
+
+    function onSortChange(val) {
+      sortMode = val;
+      renderVesselsGrid();
+    }
+
+    function resetAllFilters() {
+      selectedCategory = 'all';
+      searchText = '';
+      sortMode = 'featured';
+      onlySaved = false;
+      document.getElementById('vessel-search').value = '';
+      document.getElementById('vessel-sort').value = 'featured';
+      document.getElementById('fav-btn').classList.remove('ring-2', 'ring-amber-500');
+      renderCategoryPills();
+      renderVesselsGrid();
+    }
+
+    function toggleSaveVessel(id, event) {
+      if (event) event.stopPropagation();
+      const idx = savedIds.indexOf(id);
+      if (idx === -1) savedIds.push(id);
+      else savedIds.splice(idx, 1);
+      localStorage.setItem('yw_saved', JSON.stringify(savedIds));
+      updateSavedBadge();
+      renderVesselsGrid();
+      if (currentModalVesselId === id) updateModalSaveIcon(id);
+    }
+
+    function updateSavedBadge() {
+      document.getElementById('fav-count').textContent = savedIds.length;
+    }
+
+    function getFilteredVessels() {
+      let list = VESSELS.filter(v => {
+        if (onlySaved && !savedIds.includes(v.id)) return false;
+        if (!onlySaved && selectedCategory !== 'all' && v.category !== selectedCategory) return false;
+        if (searchText) {
+          const d = v[lang];
+          const bag = `${d.name} ${d.region} ${v.en.name} ${v.ru.name} ${v.uz.name}`.toLowerCase();
+          if (!bag.includes(searchText)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'length-desc') list = [...list].sort((a, b) => b.length - a.length);
+      if (sortMode === 'speed-desc') list = [...list].sort((a, b) => b.speed - a.speed);
+      return list;
+    }
+
+    function renderVesselsGrid() {
+      const grid = document.getElementById('vessels-grid');
+      const empty = document.getElementById('vessels-empty');
+      const list = getFilteredVessels();
+      const t = UI[lang];
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(v => {
+        const info = v[lang];
+        const isSaved = savedIds.includes(v.id);
+        return `
+          <article onclick="openVesselModal('${v.id}')" class="group cursor-pointer rounded-3xl bg-white dark:bg-maritime-panel border border-slate-200/90 dark:border-maritime-borderDark overflow-hidden shadow-sm hover:shadow-xl hover:shadow-sky-900/10 dark:hover:shadow-amber-500/10 hover:-translate-y-1 flex flex-col">
+            <div class="relative h-52 w-full overflow-hidden bg-slate-900">
+              <img
+                src="${v.image}"
+                data-fallback="${v.fallback}"
+                alt="${info.name}"
+                loading="lazy"
+                class="vessel-img w-full h-full object-cover group-hover:scale-105 ${isNight ? 'maritime-photo-night' : 'maritime-photo-day'}"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/20"></div>
+
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-950/65 text-amber-300 backdrop-blur-md border border-white/15">
+                  ${t.categories[v.category]}
+                </span>
+                <button onclick="toggleSaveVessel('${v.id}', event)" class="p-2 rounded-full bg-slate-950/60 hover:bg-slate-950 text-white backdrop-blur-md border border-white/15" aria-label="Save vessel">
+                  <svg class="w-4 h-4 ${isSaved ? 'text-amber-400 fill-amber-400' : 'text-white'}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="absolute bottom-3 left-3.5 right-3.5 text-white">
+                <h3 class="font-display font-extrabold text-lg leading-snug">${info.name}</h3>
+                <p class="text-xs text-slate-200 truncate">${info.region}</p>
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed mb-4">
+                ${info.short}
+              </p>
+
+              <div>
+                <div class="grid grid-cols-2 gap-2 text-center mb-3">
+                  <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800">
+                    <span class="text-[10px] font-semibold uppercase text-slate-400 block">${t.specLength}</span>
+                    <span class="font-mono font-bold text-xs sm:text-sm text-sky-700 dark:text-amber-400">${v.length} m</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800">
+                    <span class="text-[10px] font-semibold uppercase text-slate-400 block">${t.specSpeed}</span>
+                    <span class="font-mono font-bold text-xs sm:text-sm text-teal-700 dark:text-teal-400">${v.speed} kn</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+                  <span>${t.btnDetails}</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.vessel-img').forEach(attachImageFallback);
+    }
+
+    // 8. SPECIFICATION COMPARISON BARS & TABLE
+    function setCompareMetric(m) {
+      compareMetric = m;
+      const bLen = document.getElementById('comp-btn-length');
+      const bSpd = document.getElementById('comp-btn-speed');
+      if (m === 'length') {
+        bLen.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-sky-700 dark:text-amber-400 shadow-sm';
+        bSpd.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400';
+      } else {
+        bSpd.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-sky-700 dark:text-amber-400 shadow-sm';
+        bLen.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400';
+      }
+      renderComparisonSection();
+    }
+
+    function renderComparisonSection() {
+      const barsEl = document.getElementById('comparison-bars');
+      const tbodyEl = document.getElementById('comparison-table-body');
+      const t = UI[lang];
+
+      const sorted = [...VESSELS].sort((a, b) => b[compareMetric] - a[compareMetric]);
+      const maxVal = sorted[0][compareMetric];
+      const unit = compareMetric === 'length' ? 'm' : 'kn';
+
+      barsEl.innerHTML = sorted.map(v => {
+        const val = v[compareMetric];
+        const pct = Math.max(8, Math.round((val / maxVal) * 100));
+        return `
+          <div onclick="openVesselModal('${v.id}')" class="cursor-pointer group">
+            <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+              <span class="text-slate-800 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-amber-400">${v[lang].name}</span>
+              <span class="font-mono font-bold text-sky-700 dark:text-amber-400">${val} ${unit}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-sky-700 to-teal-500 dark:from-amber-500 dark:to-sky-400" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbodyEl.innerHTML = VESSELS.map(v => {
+        const info = v[lang];
+        return `
+          <tr onclick="openVesselModal('${v.id}')" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${info.name}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-slate-300">${t.categories[v.category]}</td>
+            <td class="py-3 px-4 font-mono font-bold text-sky-700 dark:text-amber-400">${v.length} m</td>
+            <td class="py-3 px-4 font-mono font-bold text-teal-700 dark:text-teal-400">${v.speed} kn</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-slate-300">${info.propulsion}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-slate-300">${info.region}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 9. MARITIME GUIDE SECTION
+    function setGuideTab(tab) {
+      guideTab = tab;
+      renderGuideSection();
+    }
+
+    function renderGuideSection() {
+      ['hulls', 'navigation', 'routes'].forEach(key => {
+        const btn = document.getElementById(`gtab-${key}`);
+        if (key === guideTab) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-700 dark:bg-amber-500 text-white dark:text-slate-950 shadow-sm';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-maritime-panel text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-maritime-borderDark';
+        }
+      });
+
+      const items = GUIDE_DATA[lang][guideTab];
+      const grid = document.getElementById('guide-content-grid');
+      grid.innerHTML = items.map((item, idx) => `
+        <div class="p-6 rounded-3xl bg-white dark:bg-maritime-panel border border-slate-200/90 dark:border-maritime-borderDark shadow-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl font-mono font-bold text-xs bg-sky-100 text-sky-800 dark:bg-amber-500/20 dark:text-amber-300 mb-4">
+            0${idx + 1}
+          </span>
+          <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-2">${item.title}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // 10. VESSEL MODAL LOGIC
+    function openVesselModal(id) {
+      currentModalVesselId = id;
+      fillModalContent(id);
+      const modal = document.getElementById('vessel-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function fillModalContent(id) {
+      const v = VESSELS.find(item => item.id === id);
+      if (!v) return;
+      const info = v[lang];
+      const t = UI[lang];
+
+      const img = document.getElementById('modal-img');
+      img.src = v.image;
+      img.setAttribute('data-fallback', v.fallback);
+      img.alt = info.name;
+      img.className = `w-full h-full object-cover ${isNight ? 'maritime-photo-night' : 'maritime-photo-day'}`;
+      attachImageFallback(img);
+
+      document.getElementById('modal-category-badge').textContent = t.categories[v.category];
+      document.getElementById('modal-title').textContent = info.name;
+      document.getElementById('modal-region').textContent = info.region;
+
+      document.getElementById('modal-length').textContent = `${v.length} m`;
+      document.getElementById('modal-speed').textContent = `${v.speed} kn`;
+      document.getElementById('modal-propulsion').textContent = info.propulsion;
+      document.getElementById('modal-capacity').textContent = info.capacity;
+
+      document.getElementById('modal-desc').textContent = info.desc;
+      document.getElementById('modal-engineering').textContent = info.engineering;
+      document.getElementById('modal-operations').textContent = info.operations;
+
+      updateModalSaveIcon(id);
+    }
+
+    function updateModalSaveIcon(id) {
+      const icon = document.getElementById('modal-save-icon');
+      if (savedIds.includes(id)) {
+        icon.classList.add('text-amber-400', 'fill-amber-400');
+      } else {
+        icon.classList.remove('text-amber-400', 'fill-amber-400');
+      }
+    }
+
+    function toggleModalSave() {
+      if (currentModalVesselId) toggleSaveVessel(currentModalVesselId);
+    }
+
+    function closeVesselModal() {
+      currentModalVesselId = null;
+      const modal = document.getElementById('vessel-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('vessel-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'vessel-modal') closeVesselModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && currentModalVesselId) closeVesselModal();
+    });
+
+    // 11. INITIALIZATION
+    window.addEventListener('DOMContentLoaded', () => {
+      attachImageFallback(document.getElementById('hero-bg-img'));
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        toggleTheme();
+      }
+      updateSavedBadge();
+      setLanguage('uz');
+      applyPhotoMoodFilters();
+    });
+  </script>
+</body>
+</html>
